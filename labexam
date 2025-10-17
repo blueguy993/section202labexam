@@ -1,0 +1,111 @@
+import React, { useState } from "react";
+
+export default function InteractiveCalendar() {
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  // Predefined events array
+  const events = [
+    { date: "2025-10-05", title: "Team Meeting", description: "Project discussion with team." },
+    { date: "2025-10-10", title: "Client Call", description: "Zoom call with client regarding updates." },
+    { date: "2025-10-16", title: "Deadline", description: "Final submission for milestone 2." },
+    { date: "2025-10-25", title: "Workshop", description: "React development workshop." },
+  ];
+
+  // Get current month details
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  // Handle date click
+  const handleDateClick = (day) => {
+    setSelectedDate(`${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
+  };
+
+  // Filter events for selected date
+  const selectedEvents = events.filter((event) => event.date === selectedDate);
+
+  return (
+    <div style={styles.container}>
+      <h2>📅 Interactive Calendar - {today.toLocaleString("default", { month: "long" })} {year}</h2>
+
+      {/* Calendar Grid */}
+      <div style={styles.calendar}>
+        {[...Array(daysInMonth)].map((_, i) => {
+          const day = i + 1;
+          const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const isSelected = selectedDate === dateStr;
+
+          return (
+            <div
+              key={day}
+              style={{
+                ...styles.dayBox,
+                backgroundColor: isSelected ? "#007bff" : "#f0f0f0",
+                color: isSelected ? "#fff" : "#000",
+              }}
+              onClick={() => handleDateClick(day)}
+            >
+              {day}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Event Details */}
+      <div style={styles.eventContainer}>
+        {selectedDate ? (
+          selectedEvents.length > 0 ? (
+            selectedEvents.map((event, index) => (
+              <div key={index} style={styles.eventCard}>
+                <h3>{event.title}</h3>
+                <p>{event.description}</p>
+              </div>
+            ))
+          ) : (
+            <p>No events for this date.</p>
+          )
+        ) : (
+          <p>Click a date to view events.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Inline CSS styles
+const styles = {
+  container: {
+    fontFamily: "Arial, sans-serif",
+    textAlign: "center",
+    maxWidth: "600px",
+    margin: "40px auto",
+    padding: "20px",
+    borderRadius: "12px",
+    backgroundColor: "#fafafa",
+    boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+  },
+  calendar: {
+    display: "grid",
+    gridTemplateColumns: "repeat(7, 1fr)",
+    gap: "8px",
+    marginTop: "20px",
+  },
+  dayBox: {
+    padding: "15px",
+    borderRadius: "8px",
+    cursor: "pointer",
+    transition: "0.3s",
+  },
+  eventContainer: {
+    marginTop: "30px",
+    textAlign: "left",
+  },
+  eventCard: {
+    background: "#fff",
+    padding: "10px",
+    borderRadius: "8px",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+    marginBottom: "10px",
+  },
+};
